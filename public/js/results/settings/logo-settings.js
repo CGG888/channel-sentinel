@@ -74,14 +74,13 @@
                 merged.push({ id, name: nm, url, category });
             });
             if (merged.length === 0) {
-                logo.saveTpls([]);
-                logo.setCurrentId('');
-                localStorage.setItem('logoTemplate', '');
+                // 服务器返回空，不覆盖本地数据（保留用户已保存的内容）
                 if (sel) sel.innerHTML = '';
                 if (nameInput) nameInput.value = '';
                 if (addrInput) addrInput.value = '';
                 return;
             }
+            // 只有服务器返回非空数据时才更新本地存储
             logo.saveTpls(merged);
             if (sel) {
                 sel.innerHTML = '';
@@ -245,6 +244,108 @@
 
         modal.style.display = 'block';
         modal.querySelector('.modal').classList.add('show');
+        fetchList();
+    };
+
+    // 渲染到指定容器（用于统一Tab弹窗）
+    logo.renderInContainer = function(container) {
+        if (!container) return;
+        const alreadyRendered = container.dataset.rendered === 'true';
+        container.dataset.rendered = 'true';
+
+        container.innerHTML =
+            '<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 bg-light p-3 rounded-3">' +
+            '<div class="text-secondary small d-flex align-items-center"><i class="bi bi-info-circle me-2 fs-5 text-primary"></i><span>用于批量匹配台标，{name} 将替换为频道名，格式：http(s)://xxx.com/{name}.png</span></div>' +
+            '<div class="d-flex flex-wrap align-items-center gap-2"><button class="btn btn-primary btn-sm" id="logoTplAddBtnR"><i class="bi bi-plus-lg me-1"></i>添加</button><button class="btn btn-success btn-sm" id="logoTplSaveBtnR"><i class="bi bi-save me-1"></i>保存</button><button class="btn btn-info btn-sm text-white" id="syncLogoTplBtn"><i class="bi bi-arrow-repeat me-1"></i>同步台标</button></div>' +
+            '</div>' +
+            '<div id="logoTplListWrapR"></div>' +
+            '</div>';
+
+        function uuid() {
+            return 'ltpl-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        }
+
+        function renderList(list) {
+            const listWrap = document.getElementById('logoTplListWrapR');
+            if (!listWrap) return;
+            listWrap.innerHTML = '<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th style="width:160px;">名称</th><th>地址</th><th style="width:120px;">分类</th><th style="width:100px;">操作</th></tr></thead><tbody id="logoTplTbodyR"></tbody></table></div>';
+            const tbody = document.getElementById('logoTplTbodyR');
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            list.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td><input class="form-control form-control-sm" id="logoTplName-'+item.id+'" value="'+(item.name||'')+'"></td><td><input class="form-control form-control-sm" id="logoTplAddr-'+item.id+'" value="'+(item.url||'')+'"></td><td><select class="form-select form-select-sm" id="logoTplCat-'+item.id+'"><option value="内网台标">内网台标</option><option value="外网台标">外网台标</option><option value="自定义">自定义</option></select></td><td><button class="btn btn-outline-danger btn-sm" id="logoTplDel-'+item.id+'">删除</button></td>';
+                tbody.appendChild(tr);
+                const catSel = document.getElementById('logoTplCat-'+item.id);
+                if (catSel) catSel.value = item.category || '内网台标';
+                const delBtn = document.getElementById('logoTplDel-'+item.id);
+                if (delBtn) delBtn.onclick = function() { tr.remove(); };
+            });
+        }
+
+        function fetchList() {
+            const list = logo.getTpls();
+            renderList(Array.isArray(list) ? list : []);
+        }
+
+        if (!alreadyRendered) {
+        const addBtn = document.getElementById('logoTplAddBtnR');
+        if (addBtn) addBtn.onclick = function() {
+            const tbody = document.getElementById('logoTplTbodyR');
+            if (!tbody) return;
+            const id = uuid();
+            const tr = document.createElement('tr');
+            tr.innerHTML = '<td><input class="form-control form-control-sm" id="logoTplName-'+id+'" placeholder="名称"></td><td><input class="form-control form-control-sm" id="logoTplAddr-'+id+'" placeholder="http(s)://xxx.com/{name}.png"></td><td><select class="form-select form-select-sm" id="logoTplCat-'+id+'"><option value="内网台标">内网台标</option><option value="外网台标">外网台标</option><option value="自定义">自定义</option></select></td><td><button class="btn btn-outline-danger btn-sm" id="logoTplDel-'+id+'">删除</button></td>';
+            tbody.appendChild(tr);
+            const delBtn = document.getElementById('logoTplDel-'+id);
+            if (delBtn) delBtn.onclick = function() { tr.remove(); };
+            // 将焦点移到新添加的行
+            const nameInput = document.getElementById('logoTplName-'+id);
+            if (nameInput) nameInput.focus();
+        };
+
+        const saveBtn = document.getElementById('logoTplSaveBtnR');
+        if (saveBtn) saveBtn.onclick = async function() {
+            const listWrap = document.getElementById('logoTplListWrapR');
+            if (!listWrap) return;
+            const table = listWrap.querySelector('table');
+            if (!table) return;
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const list = rows.map(tr => {
+                const nameEl = tr.querySelector('input[id^="logoTplName-"]');
+                const addrEl = tr.querySelector('input[id^="logoTplAddr-"]');
+                const catEl = tr.querySelector('select[id^="logoTplCat-"]');
+                const id = (nameEl && nameEl.id) ? nameEl.id.replace('logoTplName-','') : uuid();
+                const name = nameEl ? (nameEl.value||'').trim() : '';
+                const url = addrEl ? (addrEl.value||'').trim() : '';
+                const category = catEl ? (catEl.value||'内网台标') : '内网台标';
+                return { id, name: name || '未命名模板', url, category };
+            }).filter(x => x.url);
+            logo.saveTpls(list);
+            const curr = logo.getCurrentId();
+            const currItem = list.find(x => x.id === curr) || list[0];
+            const currUrl = currItem ? currItem.url : '';
+            if (currItem) {
+                logo.setCurrentId(currItem.id);
+                localStorage.setItem('logoTemplate', currItem.url);
+            }
+            // 同步到服务器（关键！否则刷新后被服务器数据覆盖）
+            await logo.setTemplate(currUrl, list);
+            if (window.showCenterConfirm) window.showCenterConfirm('台标模板已保存', null, true);
+            fetchList();
+        };
+
+        const syncBtn = document.getElementById('syncLogoTplBtn');
+        if (syncBtn) syncBtn.onclick = async function() {
+            try {
+                await apiJson('/api/config/logo-templates');
+                if (window.showCenterConfirm) window.showCenterConfirm('台标模板已同步', null, true);
+            } catch(e) {}
+        };
+        }
+
         fetchList();
     };
 })();

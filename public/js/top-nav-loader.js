@@ -103,14 +103,37 @@
   }
 
   function bindCommonMenu(mount) {
+    function openUnifiedSettings(action) {
+      if (window.IptvCore && window.IptvCore.settings && typeof window.IptvCore.settings.openUnifiedModal === 'function') {
+        window.IptvCore.settings.openUnifiedModal(action);
+        return true;
+      }
+      return false;
+    }
+    function openApiModal() {
+      if (typeof openApiLinks === 'function') {
+        openApiLinks();
+        return true;
+      }
+      return false;
+    }
+    function openReplayRules() {
+      if (typeof openReplayRulesModal === 'function') {
+        openReplayRulesModal();
+        return true;
+      }
+      return false;
+    }
     function bindJump(btnId, action) {
       const btn = mount ? mount.querySelector('#' + btnId) : null;
       if (!btn) return;
       btn.onclick = function () {
-        if (window.IptvCore && window.IptvCore.nav && typeof window.IptvCore.nav.openResultsSettings === 'function') {
-          window.IptvCore.nav.openResultsSettings(action);
-          return;
+        if (action === 'api') {
+          if (openApiModal()) return;
+        } else if (action === 'replayRules') {
+          if (openReplayRules()) return;
         }
+        if (openUnifiedSettings(action)) return;
         try {
           localStorage.setItem('openSettingsAction', action);
         } catch (e) {}
@@ -123,8 +146,8 @@
     bindJump('settingsLogoBtn', 'logo');
     bindJump('settingsProxyBtn', 'proxy');
     bindJump('settingsApiBtn', 'api');
-    bindJump('settingsEpgBtn', 'epg');
     bindJump('settingsReplayRulesBtn', 'replayRules');
+    bindJump('settingsEpgBtn', 'epg');
     bindJump('settingsWebdavBtn', 'webdav');
   }
 

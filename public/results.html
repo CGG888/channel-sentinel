@@ -39,6 +39,7 @@
     <script src="/js/results/settings/epg-settings.js"></script>
     <script src="/js/results/settings/app-settings.js"></script>
     <script src="/js/results/settings/cdn-settings.js"></script>
+    <script src="/js/results/unified-settings.js"></script>
 <script src="/vendor/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script>
       (async function () {
@@ -2673,10 +2674,10 @@ async function __initResults(){
     const refreshVersionsBtn = document.getElementById('refreshVersionsBtn');
     if (refreshVersionsBtn) refreshVersionsBtn.onclick = doPageRefresh;
     const appSettingsBtn = document.getElementById('appSettingsBtn');
-    if (appSettingsBtn) appSettingsBtn.onclick = () => window.IptvCore.settings.app.openModal();
+    if (appSettingsBtn) appSettingsBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('app');
     const replayRulesBtn = document.getElementById('replayRulesBtn');
     if (replayRulesBtn) {
-      replayRulesBtn.onclick = openReplayRulesModal;
+      replayRulesBtn.onclick = () => openReplayRulesModal();
     }
     const searchInput = document.getElementById('searchInputResults');
     if (searchInput) searchInput.oninput = function(){ searchQuery = this.value || ''; resCurrentPage = 1; renderTable(); };
@@ -2808,17 +2809,17 @@ async function __initResults(){
     const toggleDebugBtn = document.getElementById('toggleDebugBtn');
     if (toggleDebugBtn) toggleDebugBtn.onclick = function(){ setDebugVisible(false); };
     const apiLinksBtn = document.getElementById('apiLinksBtn');
-    if (apiLinksBtn) apiLinksBtn.onclick = openApiLinks;
+    if (apiLinksBtn) apiLinksBtn.onclick = () => openApiLinks();
     const epgBtn = document.getElementById('epgBtn');
-    if (epgBtn) epgBtn.onclick = () => window.IptvCore.settings.epg.openModal();
+    if (epgBtn) epgBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('epg');
     const fccBtn = document.getElementById('fccBtn');
-    if (fccBtn) fccBtn.onclick = () => window.IptvCore.settings.fcc.openModal();
+    if (fccBtn) fccBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('fcc');
     const groupBtn = document.getElementById('groupBtn');
-    if (groupBtn) groupBtn.onclick = () => window.IptvCore.settings.group.openModal();
+    if (groupBtn) groupBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('group');
     const logoBtn = document.getElementById('logoBtn');
-    if (logoBtn) logoBtn.onclick = () => window.IptvCore.settings.logo.openModal();
+    if (logoBtn) logoBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('logo');
     const proxyBtn = document.getElementById('proxyBtn');
-    if (proxyBtn) proxyBtn.onclick = () => window.IptvCore.settings.proxy.openModal();
+    if (proxyBtn) proxyBtn.onclick = () => window.IptvCore.settings.openUnifiedModal('proxy');
     function bindSettingsTrigger(btnId, targetId) {
       const btn = document.getElementById(btnId);
       if (!btn) return;
@@ -2828,15 +2829,8 @@ async function __initResults(){
       };
     }
     function initTopSettingsBindings() {
-      bindSettingsTrigger('settingsWebdavBtn', 'webdavBtn');
+      // 只保留 appSettingsBtn 的绑定（工具栏上真正的按钮）
       bindSettingsTrigger('settingsAppBtn', 'appSettingsBtn');
-      bindSettingsTrigger('settingsFccBtn', 'fccBtn');
-      bindSettingsTrigger('settingsGroupBtn', 'groupBtn');
-      bindSettingsTrigger('settingsLogoBtn', 'logoBtn');
-      bindSettingsTrigger('settingsProxyBtn', 'proxyBtn');
-      bindSettingsTrigger('settingsApiBtn', 'apiLinksBtn');
-      bindSettingsTrigger('settingsEpgBtn', 'epgBtn');
-      bindSettingsTrigger('settingsReplayRulesBtn', 'replayRulesBtn');
     }
     initTopSettingsBindings();
     document.addEventListener('iptv:top-nav-ready', initTopSettingsBindings);
@@ -2844,33 +2838,9 @@ async function __initResults(){
       const action = localStorage.getItem('openSettingsAction') || '';
       if (action) {
         localStorage.removeItem('openSettingsAction');
-        if (action === 'webdav') {
-          const t = document.getElementById('webdavBtn');
-          if (t) t.click();
-        } else if (action === 'app') {
-          const t = document.getElementById('appSettingsBtn');
-          if (t) t.click();
-        } else if (action === 'fcc') {
-          const t = document.getElementById('fccBtn');
-          if (t) t.click();
-        } else if (action === 'group') {
-          const t = document.getElementById('groupBtn');
-          if (t) t.click();
-        } else if (action === 'logo') {
-          const t = document.getElementById('logoBtn');
-          if (t) t.click();
-        } else if (action === 'proxy') {
-          const t = document.getElementById('proxyBtn');
-          if (t) t.click();
-        } else if (action === 'api') {
-          const t = document.getElementById('apiLinksBtn');
-          if (t) t.click();
-        } else if (action === 'epg') {
-          const t = document.getElementById('epgBtn');
-          if (t) t.click();
-        } else if (action === 'replayRules') {
-          const t = document.getElementById('replayRulesBtn');
-          if (t) t.click();
+        // 打开统一设置弹窗并切换到对应tab
+        if (window.IptvCore && window.IptvCore.settings && typeof window.IptvCore.settings.openUnifiedModal === 'function') {
+          window.IptvCore.settings.openUnifiedModal(action);
         }
       }
     } catch(e) {}
@@ -3235,7 +3205,7 @@ document.addEventListener('DOMContentLoaded', function(){
     <footer class="footer mt-auto py-3 bg-white border-top shadow-sm">
         <div class="container text-center">
             <span class="text-secondary small fw-bold" style="cursor:pointer; transition: color 0.3s;" onmouseover="this.style.color='#0d6efd'" onmouseout="this.style.color='#6c757d'" onclick="showVersionModal()">
-                <i class="bi bi-tag-fill me-1"></i>版本: <span id="footerVersion">v1.3.3</span><span id="versionDot" class="ver-dot hide" title="发现新版本"></span>
+                <i class="bi bi-tag-fill me-1"></i>版本: <span id="footerVersion">v2.0.1</span><span id="versionDot" class="ver-dot hide" title="发现新版本"></span>
             </span>
             <a href="/docs/" target="_blank" class="small text-decoration-none ms-3" style="color:#6c757d; transition: color 0.3s;" onmouseover="this.style.color='#0d6efd'" onmouseout="this.style.color='#6c757d'">
                 <i class="bi bi-book me-1"></i>指南
@@ -3316,6 +3286,131 @@ document.addEventListener('DOMContentLoaded', function(){
             </div>
         </div>
     </div>
+
+    <!-- 统一设置弹窗 -->
+    <div class="modal fade" id="unifiedSettingsModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered" style="width:950px;max-width:950px;">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 12px;">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-gear me-2"></i>系统设置</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body pt-2 px-4 pb-4">
+                    <!-- 顶部Tab导航 -->
+                    <ul class="nav nav-tabs settings-tab-nav mb-3" id="settingsTabNav" role="tablist">
+                        <li class="nav-item">
+                            <button class="nav-link text-dark active" id="tab-app-btn" type="button">应用设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-fcc-btn" type="button">FCC设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-group-btn" type="button">分组设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-logo-btn" type="button">台标设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-proxy-btn" type="button">代理设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-epg-btn" type="button">EPG设置</button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link text-dark" id="tab-webdav-btn" type="button">WebDAV</button>
+                        </li>
+                    </ul>
+                    <!-- Tab内容 -->
+                    <div class="tab-content settings-tab-content" id="settingsTabContent">
+                        <div class="tab-pane fade show active" id="tab-app" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-fcc" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-group" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-logo" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-proxy" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-epg" role="tabpanel"></div>
+                        <div class="tab-pane fade" id="tab-webdav" role="tabpanel"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+    /* 统一设置弹窗暗色主题适配 */
+    :root[data-theme="dark"] #unifiedSettingsModal .modal-content {
+        background: var(--card);
+        color: var(--foreground);
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .modal-title.text-dark {
+        color: var(--foreground) !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .btn-close {
+        filter: invert(1) grayscale(100%);
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .bg-light {
+        background-color: #1a2332 !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .text-secondary,
+    :root[data-theme="dark"] #unifiedSettingsModal .text-muted {
+        color: #aebacf !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .border {
+        border-color: #283244 !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .nav-tabs .nav-link {
+        color: #aebacf;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .nav-tabs .nav-link.active {
+        background-color: #3b5bdb !important;
+        color: #fff !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .form-control,
+    :root[data-theme="dark"] #unifiedSettingsModal .form-select {
+        background-color: #0b1220 !important;
+        color: #dbe7ff !important;
+        border-color: #2f3b52 !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .input-group-text {
+        background-color: #1a2332 !important;
+        color: #aebacf !important;
+        border-color: #2f3b52 !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .form-check-label {
+        color: #aebacf;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .nav-tabs {
+        border-color: #283244 !important;
+    }
+    :root[data-theme="dark"] #unifiedSettingsModal .nav-tabs .nav-link {
+        border-color: transparent !important;
+    }
+    /* 亮色主题Tab样式 */
+    #unifiedSettingsModal .nav-tabs .nav-link {
+        border-radius: 0.25rem 0.25rem 0 0;
+        border: none;
+        border-bottom: 2px solid transparent;
+    }
+    #unifiedSettingsModal .nav-tabs .nav-link.active {
+        border-bottom-color: #3b5bdb !important;
+        background-color: #e7e9ed !important;
+    }
+    /* 固定Tab内容区域高度 */
+    #unifiedSettingsModal .modal-body {
+        max-height: 70vh;
+        overflow: hidden;
+    }
+    #unifiedSettingsModal #settingsTabContent {
+        min-height: 500px !important;
+        height: 500px !important;
+        overflow: hidden;
+    }
+    #unifiedSettingsModal .tab-pane {
+        min-height: 500px !important;
+        height: 500px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden;
+    }
+    </style>
 
 </body>
 </html>

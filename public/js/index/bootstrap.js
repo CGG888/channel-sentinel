@@ -1,5 +1,5 @@
 ﻿(function() {
-    function updateInputCount() {
+    window.updateInputCount = function() {
         let rangeStart = (document.getElementById('rangeStart').value || '').trim();
         let rangeEnd = (document.getElementById('rangeEnd').value || '').trim();
         let batchInput = (document.getElementById('batchInput').value || '').trim();

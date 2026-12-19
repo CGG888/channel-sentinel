@@ -610,7 +610,6 @@ window.addEventListener('DOMContentLoaded', function() {
         try { localStorage.setItem('openSettingsAction', String(action || 'open')); } catch(e) {}
         window.location.href = '/results';
     }
-    initTopSettingsBindingsIndex();
     document.addEventListener('iptv:top-nav-ready', initTopSettingsBindingsIndex);
     const indexVersionManager = window.IptvCore && window.IptvCore.index && typeof window.IptvCore.index.initVersionManager === 'function'
         ? window.IptvCore.index.initVersionManager()
@@ -914,7 +913,7 @@ function showCenterConfirm(msg, callback, onlyOk = false) {
     <footer class="footer mt-auto py-3 bg-white border-top shadow-sm">
         <div class="container text-center">
             <span class="text-secondary small fw-bold" style="cursor:pointer; transition: color 0.3s;" onmouseover="this.style.color='#0d6efd'" onmouseout="this.style.color='#6c757d'" onclick="showVersionModal()">
-                <i class="bi bi-tag-fill me-1"></i>版本: <span id="footerVersion">v1.3.4</span><span id="versionDot" class="ver-dot hide" title="发现新版本"></span>
+                <i class="bi bi-tag-fill me-1"></i>版本: <span id="footerVersion">v2.0.1</span><span id="versionDot" class="ver-dot hide" title="发现新版本"></span>
             </span>
             <a href="/docs/" target="_blank" class="small text-decoration-none ms-3" style="color:#6c757d; transition: color 0.3s;" onmouseover="this.style.color='#0d6efd'" onmouseout="this.style.color='#6c757d'">
                 <i class="bi bi-book me-1"></i>指南
