@@ -1,8 +1,9 @@
 import { defineConfig } from 'vitepress'
 
-// GitHub project pages live under /<repository>/. Keep the public base
-// overridable so local previews and custom domains can be served from /.
-const base = process.env.DOCS_BASE || '/channel-sentinel/'
+// The published site uses the custom domain https://channel-sentinel.top/,
+// which serves the Pages artifact from the root. DOCS_BASE can override this
+// when building a mirror without the custom domain (e.g. /channel-sentinel/).
+const base = process.env.DOCS_BASE || '/'
 const repo = 'https://github.com/CGG888/channel-sentinel'
 
 export default defineConfig({

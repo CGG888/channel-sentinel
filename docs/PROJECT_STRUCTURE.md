@@ -146,7 +146,7 @@ npm run docs:build        # 构建文档到 docs/.vitepress/dist
 npm run docs:preview      # 预览已构建文档
 ```
 
-后端开发可用 `npm run dev`（nodemon，入口仍为 `src/index.js`）；生产环境用 `npm start`。GitHub Pages 项目站点部署在 `/channel-sentinel/`，可用 `DOCS_BASE=/` 覆盖构建基路径。CI 文档构建使用 Node 20，建议本地使用 Node 18+；Docker 运行环境提供 Node 22 与 ffmpeg。
+后端开发可用 `npm run dev`（nodemon，入口仍为 `src/index.js`）；生产环境用 `npm start`。文档站发布到自定义域名 `https://channel-sentinel.top/`，默认构建基路径为 `/`；如部署到不带自定义域名的 GitHub Project Pages 镜像，可用 `DOCS_BASE=/channel-sentinel/` 覆盖。CI 文档构建使用 Node 20，建议本地使用 Node 18+；Docker 运行环境提供 Node 22 与 ffmpeg。
 
 ## 参与改动时
 

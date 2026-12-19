@@ -87,9 +87,9 @@
 ```bash
 npm ci
 npm start                         # 启动应用
-npm run docs:dev                  # 本地文档开发（默认 base 为 /channel-sentinel/）
-DOCS_BASE=/ npm run docs:build    # Linux / macOS：根路径构建
-$env:DOCS_BASE='/'; npm run docs:build   # PowerShell
+npm run docs:dev                  # 本地文档开发（默认 http://localhost:5173/）
+npm run docs:build                # 生产构建：默认根路径 /，匹配自定义域名
+DOCS_BASE=/channel-sentinel/ npm run docs:build   # 无自定义域名的 Project Pages 镜像
 npm run gate:services             # 服务门禁
 ```
 

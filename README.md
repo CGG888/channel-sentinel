@@ -132,15 +132,12 @@ npm run test:stream-service
 npm run test:auth-service
 npm run test:contract:export-proxy
 
-# 文档本地预览（默认 http://localhost:5173/channel-sentinel/）
+# 文档本地预览（默认 http://localhost:5173/）
 npm run docs:dev
 npm run docs:build
-
-# 以根路径预览构建结果
-# PowerShell: $env:DOCS_BASE='/'; npm run docs:preview
 ```
 
-文档生产构建默认使用 `/channel-sentinel/` 作为 base，以匹配 GitHub Project Pages。部署工作流位于 [`.github/workflows/docs.yml`](.github/workflows/docs.yml)。
+文档生产构建默认使用 `/` 作为 base，以匹配自定义域名 [channel-sentinel.top](https://channel-sentinel.top/)。如需在没有自定义域名的 GitHub Project Pages 镜像上部署，可在构建时设置 `DOCS_BASE=/channel-sentinel/`。部署工作流位于 [`.github/workflows/docs.yml`](.github/workflows/docs.yml)。
 
 ## 更新、备份与升级
 
