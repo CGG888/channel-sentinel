@@ -1,0 +1,652 @@
+/* Channel Sentinel docs theme — midnight navy with mint, sky and violet signal accents. */
+
+:root,
+html.dark {
+  --vp-c-brand-1: #7eead9;
+  --vp-c-brand-2: #6ad7ec;
+  --vp-c-brand-3: #57c2dd;
+  --vp-c-brand-soft: rgba(106, 215, 236, 0.14);
+  --vp-c-bg: #050a13;
+  --vp-c-bg-alt: #07111f;
+  --vp-c-bg-elv: #0b1a2b;
+  --vp-c-bg-soft: #0a1727;
+  --vp-c-text-1: #edf4ff;
+  --vp-c-text-2: #a7bad0;
+  --vp-c-text-3: #758ca7;
+  --vp-c-divider: rgba(131, 180, 224, 0.14);
+  --vp-c-gutter: #050a13;
+  --vp-c-border: rgba(131, 180, 224, 0.18);
+  --vp-c-brand: #7eead9;
+  --vp-button-brand-bg: #82ead6;
+  --vp-button-brand-text: #04231f;
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-bg: #a3f5e5;
+  --vp-button-brand-hover-text: #031b18;
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-active-bg: #6edac6;
+  --vp-button-brand-active-text: #031b18;
+  --vp-button-alt-bg: #0e2034;
+  --vp-button-alt-text: #dcecff;
+  --vp-button-alt-border: rgba(132, 183, 226, 0.18);
+  --vp-button-alt-hover-bg: #142b43;
+  --vp-button-alt-hover-text: #f2f9ff;
+  --vp-button-alt-hover-border: rgba(130, 234, 217, 0.36);
+  --vp-custom-block-tip-bg: rgba(112, 229, 205, 0.075);
+  --vp-custom-block-tip-border: rgba(112, 229, 205, 0.23);
+  --vp-custom-block-info-bg: rgba(118, 201, 245, 0.075);
+  --vp-custom-block-info-border: rgba(118, 201, 245, 0.22);
+  --vp-custom-block-warning-bg: rgba(255, 200, 125, 0.075);
+  --vp-custom-block-warning-border: rgba(255, 200, 125, 0.24);
+  --vp-custom-block-danger-bg: rgba(255, 145, 172, 0.07);
+  --vp-custom-block-danger-border: rgba(255, 145, 172, 0.24);
+  --vp-code-block-bg: #071322;
+  --vp-code-block-color: #cbdcef;
+  --vp-code-bg: rgba(111, 206, 210, 0.085);
+  --vp-code-line-highlight-color: rgba(124, 235, 217, 0.07);
+  --vp-code-copy-code-bg: rgba(124, 208, 232, 0.1);
+  --vp-code-copy-code-hover-bg: rgba(124, 208, 232, 0.17);
+  --vp-code-copy-code-active-text: #a0f3e5;
+  --vp-code-tab-bg: #081628;
+  --vp-code-tab-hover-text-color: #8deede;
+  --vp-code-tab-text-color: #8ea9c3;
+  --vp-code-tab-active-bar-color: #7eead9;
+  --vp-code-tab-active-text-color: #f0f8ff;
+  --vp-input-bg-color: #0a1727;
+  --vp-input-border-color: rgba(131, 180, 224, 0.22);
+  --vp-input-switch-bg-color: #2a435a;
+  --vp-local-search-bg: #081525;
+  --vp-local-search-result-bg: #0c1e31;
+  --vp-local-search-result-border: rgba(128, 182, 224, 0.16);
+  --vp-local-search-result-selected-bg: #102b3e;
+  --vp-local-search-result-selected-border: rgba(126, 234, 217, 0.42);
+  --vp-local-search-highlight-bg: rgba(126, 234, 217, 0.22);
+  --vp-local-search-highlight-text: #b9fff2;
+  --vp-backdrop-bg-color: rgba(2, 7, 14, 0.8);
+  --vp-nav-bg-color: rgba(5, 10, 19, 0.76);
+  --vp-sidebar-bg-color: #07111e;
+  --vp-nav-height: 68px;
+  --vp-sidebar-width: 288px;
+  --vp-layout-max-width: 1440px;
+  --vp-font-family-base: 'Inter', 'Segoe UI Variable', 'Segoe UI', 'PingFang SC', 'Microsoft YaHei UI', 'Microsoft YaHei', system-ui, sans-serif;
+  --vp-font-family-mono: 'JetBrains Mono', 'Cascadia Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  --sn-bg: #050a13;
+  --sn-panel: #0a1524;
+  --sn-mint: #82ead6;
+  --sn-sky: #78d1f5;
+  --sn-violet: #a5a3ff;
+  --sn-text: #edf5ff;
+  --sn-border: rgba(132, 181, 227, 0.15);
+  --sn-title-gradient: linear-gradient(100deg, #89f2df 0%, #70dcf5 48%, #a9a9ff 100%);
+  color-scheme: dark;
+}
+
+html {
+  background: #050a13;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: #050a13 !important;
+  color: #edf5ff;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(111, 227, 213, 0.26);
+  color: #f6fffd;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050a13;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1a3148;
+  border: 2px solid #050a13;
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #294b69;
+}
+
+/* ---------- Navigation ---------- */
+
+.VPNavBar {
+  background: rgba(5, 10, 19, 0.74) !important;
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  backdrop-filter: saturate(150%) blur(18px);
+  border-bottom: 1px solid rgba(125, 174, 216, 0.1);
+}
+
+.VPNavBar .divider {
+  border-color: rgba(139, 181, 221, 0.1) !important;
+}
+
+.VPNavBarTitle .title {
+  color: #f1f7ff;
+  font-size: 18px;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+
+.VPNavBarTitle .title:hover {
+  color: #fff;
+}
+
+.VPNavBarTitle .logo {
+  width: 32px;
+  height: 32px;
+  margin-right: 10px;
+  border-radius: 9px;
+  box-shadow: 0 0 24px rgba(89, 210, 234, 0.18);
+}
+
+.VPNavBarMenuLink {
+  color: #aec2d8 !important;
+  font-size: 14px;
+  font-weight: 550;
+  transition: color 0.25s ease;
+}
+
+.VPNavBarMenuLink:hover,
+.VPNavBarMenuLink.active {
+  color: #8deede !important;
+}
+
+.VPNavBarSocialLinks .button-icon {
+  color: #9ab3cd;
+  transition: color 0.25s ease;
+}
+
+.VPNavBarSocialLinks .button-icon:hover {
+  color: #8deede;
+}
+
+.VPNavBarSearch button.DocSearch-Button {
+  background: rgba(12, 27, 45, 0.82);
+  border: 1px solid rgba(132, 183, 226, 0.16);
+  border-radius: 11px;
+  color: #9bb3cd;
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+
+.VPNavBarSearch button.DocSearch-Button:hover {
+  background: rgba(15, 33, 54, 0.92);
+  border-color: rgba(126, 234, 217, 0.32);
+}
+
+.VPNavBarSearch .DocSearch-Button-Placeholder,
+.VPNavBarSearch .DocSearch-Button-Keys {
+  color: #7f97b2;
+}
+
+.sn-nav-deploy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  margin-left: 14px;
+  padding: 0 16px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #91f2df 0%, #70d9f5 100%);
+  color: #04221e !important;
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none !important;
+  box-shadow: 0 10px 28px -12px rgba(111, 229, 223, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.sn-nav-deploy:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 14px 32px -10px rgba(111, 229, 223, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.DocSearch-Button .DocSearch-Search-Icon,
+.DocSearch .DocSearch-Search-Icon {
+  color: #82d9d6;
+}
+
+/* ---------- Documentation sidebar and local navigation ---------- */
+
+.VPSidebar {
+  background: linear-gradient(180deg, #071321 0%, #060f1b 100%) !important;
+  border-right: 1px solid rgba(126, 176, 224, 0.09);
+}
+
+.VPSidebarItem .text {
+  color: #9cb2ca;
+  font-size: 14px;
+  transition: color 0.2s ease;
+}
+
+.VPSidebarItem.level-0 > .item > .text {
+  color: #e0edfc;
+  font-size: 13px;
+  font-weight: 680;
+  letter-spacing: 0.035em;
+}
+
+.VPSidebarItem.is-active > .item .text,
+.VPSidebarItem .is-active .text {
+  color: #86eedf !important;
+  font-weight: 600;
+}
+
+.VPSidebarItem.is-link > .item:hover .text {
+  color: #e5f5ff;
+}
+
+.VPSidebarItem .indicator {
+  background: #7eead9 !important;
+}
+
+.VPLocalNav {
+  background: rgba(5, 10, 19, 0.9) !important;
+  border-bottom: 1px solid rgba(126, 176, 224, 0.1) !important;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.VPLocalNav .menu,
+.VPLocalNav .menu-text,
+.VPLocalNav .VPLocalNavOutlineDropdown button {
+  color: #a9c1d9;
+}
+
+/* ---------- Documentation content ---------- */
+
+.VPDoc {
+  padding: 46px 24px 112px !important;
+}
+
+.VPDoc .content-container {
+  max-width: 800px !important;
+}
+
+.vp-doc h1 {
+  margin: 0 0 16px;
+  color: #f2f8ff;
+  font-size: clamp(32px, 3vw, 42px);
+  font-weight: 760;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
+}
+
+.vp-doc h2 {
+  margin: 48px 0 18px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(130, 178, 222, 0.12);
+  color: #eef7ff;
+  font-size: 26px;
+  font-weight: 720;
+  line-height: 1.36;
+  letter-spacing: -0.022em;
+}
+
+.vp-doc h3 {
+  margin: 32px 0 12px;
+  color: #e7f3ff;
+  font-size: 19px;
+  font-weight: 680;
+  line-height: 1.5;
+  letter-spacing: -0.012em;
+}
+
+.vp-doc h4 {
+  margin: 24px 0 10px;
+  color: #d7e8fa;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.vp-doc p,
+.vp-doc li {
+  color: #b2c6dc;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.vp-doc p {
+  margin: 14px 0;
+}
+
+.vp-doc strong {
+  color: #eff7ff;
+  font-weight: 650;
+}
+
+.vp-doc a {
+  color: #7eead9;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.vp-doc a:hover {
+  color: #a2fff1;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.vp-doc .header-anchor {
+  color: #5fd5cd !important;
+}
+
+.vp-doc ul,
+.vp-doc ol {
+  padding-left: 22px;
+}
+
+.vp-doc li + li {
+  margin-top: 4px;
+}
+
+.vp-doc li::marker {
+  color: #5acbd0;
+}
+
+.vp-doc hr {
+  margin: 38px 0;
+  border: 0;
+  border-top: 1px solid rgba(130, 178, 222, 0.13);
+}
+
+.vp-doc code {
+  padding: 2px 6px;
+  border: 1px solid rgba(112, 211, 212, 0.1);
+  border-radius: 5px;
+  background: rgba(111, 206, 210, 0.085);
+  color: #9cebdc;
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+.vp-doc a > code {
+  color: #8ce8d9;
+}
+
+.vp-doc div[class*='language-'] {
+  position: relative;
+  margin: 20px 0;
+  border: 1px solid rgba(126, 177, 223, 0.13);
+  border-radius: 14px;
+  background: #071322 !important;
+  box-shadow: 0 22px 44px -34px rgba(0, 0, 0, 0.9);
+}
+
+.vp-doc div[class*='language-'] code {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.72;
+}
+
+.vp-doc div[class*='language-'] > span.lang {
+  color: #6886a3;
+  font-family: var(--vp-font-family-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.vp-doc [class*='language-'] pre {
+  background: transparent !important;
+}
+
+.vp-doc table {
+  display: block;
+  width: 100%;
+  margin: 22px 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 11px 14px;
+  border: 1px solid rgba(126, 176, 223, 0.13);
+  line-height: 1.68;
+  text-align: left;
+  vertical-align: top;
+}
+
+.vp-doc th {
+  background: rgba(15, 33, 54, 0.94);
+  color: #d9eaff;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.vp-doc td {
+  color: #aec4dc;
+  background: rgba(8, 19, 34, 0.46);
+}
+
+.vp-doc tr {
+  border-top: 0 !important;
+  background: transparent !important;
+}
+
+.vp-doc tbody tr:nth-child(2n) td {
+  background: rgba(11, 25, 43, 0.6);
+}
+
+.vp-doc td code {
+  white-space: nowrap;
+}
+
+.vp-doc blockquote {
+  margin: 20px 0;
+  padding: 12px 20px;
+  border-left: 3px solid #65d8cb;
+  border-radius: 0 12px 12px 0;
+  background: rgba(102, 216, 203, 0.055);
+}
+
+.vp-doc blockquote p {
+  margin: 0;
+  color: #a6c7d2;
+}
+
+.vp-doc .custom-block {
+  margin: 22px 0;
+  padding: 15px 20px;
+  border-width: 1px;
+  border-radius: 14px;
+  color: #b6cbdf;
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.vp-doc .custom-block p {
+  margin: 0;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.vp-doc .custom-block .custom-block-title {
+  color: #d8e9fb;
+  font-weight: 680;
+}
+
+.vp-doc .custom-block.tip {
+  border-color: rgba(112, 229, 205, 0.22);
+  background: rgba(112, 229, 205, 0.065);
+}
+
+.vp-doc .custom-block.info {
+  border-color: rgba(118, 201, 245, 0.22);
+  background: rgba(118, 201, 245, 0.06);
+}
+
+.vp-doc .custom-block.warning {
+  border-color: rgba(255, 200, 125, 0.24);
+  background: rgba(255, 200, 125, 0.06);
+}
+
+.vp-doc .custom-block.danger {
+  border-color: rgba(255, 145, 172, 0.24);
+  background: rgba(255, 145, 172, 0.06);
+}
+
+.vp-doc details {
+  margin: 16px 0;
+  padding: 4px 18px;
+  border: 1px solid rgba(126, 176, 223, 0.13);
+  border-radius: 13px;
+  background: rgba(9, 22, 39, 0.62);
+}
+
+.vp-doc summary {
+  color: #dcecff;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.vp-doc img {
+  border: 1px solid rgba(126, 176, 223, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 24px 50px -34px rgba(0, 0, 0, 0.9);
+}
+
+/* Right-hand outline, edit links and pager */
+
+.VPDocAsideOutline .outline-title {
+  color: #dcecff;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.VPDocAsideOutline .outline-link {
+  color: #8199b4;
+  font-size: 13px;
+  line-height: 1.65;
+  transition: color 0.2s ease;
+}
+
+.VPDocAsideOutline .outline-link:hover,
+.VPDocAsideOutline .outline-link.active {
+  color: #86eedf;
+}
+
+.VPDocAsideOutline .outline-marker {
+  background: #7eead9;
+}
+
+.VPDocAside .VPDocAsideOutline .root {
+  border-left-color: rgba(132, 180, 224, 0.14);
+}
+
+.VPDocAside .aside-curtain {
+  background: linear-gradient(180deg, transparent, #050a13) !important;
+}
+
+.VPDocFooter {
+  margin-top: 58px !important;
+  padding-top: 24px;
+  border-top: 1px solid rgba(130, 178, 222, 0.12);
+}
+
+.VPDocFooter .edit-link-button,
+.VPDocFooter .last-updated {
+  color: #7d96b2;
+  font-size: 12.5px;
+}
+
+.VPDocFooter .edit-link-button:hover {
+  color: #8cefdf;
+}
+
+.VPDocFooter .prev-next {
+  padding-top: 0;
+}
+
+.VPDocFooter .pager-link {
+  border: 1px solid rgba(130, 180, 224, 0.15);
+  border-radius: 14px;
+  background: rgba(9, 23, 40, 0.68);
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.VPDocFooter .pager-link:hover {
+  border-color: rgba(126, 234, 217, 0.36);
+  background: rgba(12, 29, 48, 0.88);
+  transform: translateY(-1px);
+}
+
+.VPDocFooter .pager-link .title {
+  color: #e2f1ff;
+  font-size: 14px;
+  font-weight: 620;
+}
+
+.VPDocFooter .pager-link .desc {
+  color: #7e9ab7;
+  font-size: 12px;
+}
+
+.VPDocFooter .pager-link .arrow {
+  color: #7eead9;
+}
+
+.VPFooter {
+  padding: 28px 24px !important;
+  border-top: 1px solid rgba(130, 180, 224, 0.11) !important;
+  background: #050a13 !important;
+}
+
+.VPFooter .message,
+.VPFooter .copyright {
+  color: #7088a3;
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.VPFooter .message {
+  color: #9bb2c9;
+}
+
+@media (max-width: 767px) {
+  .VPDoc {
+    padding: 26px 20px 84px !important;
+  }
+
+  .vp-doc h1 {
+    font-size: 30px;
+  }
+
+  .vp-doc h2 {
+    margin-top: 38px;
+    padding-top: 24px;
+    font-size: 23px;
+  }
+
+  .vp-doc h3 {
+    font-size: 18px;
+  }
+
+  .vp-doc p,
+  .vp-doc li {
+    font-size: 14.5px;
+  }
+
+  .sn-nav-deploy {
+    display: none;
+  }
+}

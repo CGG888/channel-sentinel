@@ -7,6 +7,8 @@ server.log
 captcha.svg
 cookies.txt
 service-gate-summary.json
+docs/.vitepress/dist/
+docs/.vitepress/cache/
 
 cloudflare-worker/index.js
 test_temp/

@@ -1,228 +1,156 @@
-# 项目结构 (Project Structure)
+# 项目结构
 
-> Channel Sentinel 项目目录结构与文件说明
-
----
+本页帮助你定位源码、文档、构建与部署资产。目录与脚本会随版本演进，重点模块与职责如下（基于当前仓库和合并后的 v2.0.1 工作树）。
 
 ## 目录总览
 
-```
+```text
 channel-sentinel/
-├── src/                    # 后端源码
-├── public/                 # 前端静态资源
-├── data/                   # 数据目录（运行时读写）
-├── rules/                  # 回放规则（社区版）
-├── docs/                   # 文档
-├── md/                     # 设计文档
-├── Dockerfile              # Docker 镜像构建
-├── docker-compose.yml      # Docker Compose
-├── package.json
-└── README.md
+├── .github/workflows/          CI/CD：镜像、发布、规则文档、质量门禁
+├── docs/                       VitePress 文档站点（本网站）
+│   ├── .vitepress/             当前生效的站点配置与自定义主题
+│   ├── guide/                  部署、快速开始、界面、播放导出、运维、FAQ
+│   ├── api/                    API 参考
+│   ├── replay-rules/           规则模型、格式、内置能力与贡献
+│   ├── public/                 logo、favicon、OG 封面与截图
+│   ├── WIKI.md / USER_GUIDE.md / PROJECT_STRUCTURE.md   总览与速查入口
+│   └── CHANGELOG.md            版本历史
+├── public/                     浏览器端工作台（无前端打包步骤即可运行）
+│   ├── index.html              首页 / 检测配置
+│   ├── login.html              登录
+│   ├── results.html            结果与频道管理
+│   ├── player.html             直播、EPG 与回看播放器
+│   ├── logs.html               日志中心
+│   ├── css/                    设计令牌、主题、页面样式
+│   ├── js/                     页面逻辑与按职责拆分的模块
+│   ├── vendor/                 第三方浏览器库（hls.js、mpegts.js 等）
+│   └── docs/                   前端内嵌帮助资源
+├── rules/
+│   ├── rules.json              规则库版本清单
+│   └── 1.0.0/                  内置基础地址规则与时间格式 JSON
+├── src/
+│   ├── index.js                Express 应用入口、路由与静态资源挂载
+│   ├── config/                 运行期配置
+│   ├── middleware/             API 响应、错误与请求治理
+│   ├── routes/                 按领域拆分的 HTTP 路由
+│   ├── services/               探测、导出、回放规则、EPG、CDN、可观测性
+│   ├── storage/                SQLite 存储与旧数据读取适配
+│   └── utils/                  日志脱敏、冒烟 / 合同测试与治理脚本
+├── data/                       运行时数据库、密钥与日志（不应提交真实数据）
+├── Dockerfile / docker-compose*.yml / .dockerignore
+├── package.json / package-lock.json
+├── README.md / LICENSE
+└── Sentinel.png / ghcr-downloads.svg
 ```
 
----
+根目录下不存在的 `.vitepress/` 不是文档配置；VitePress 命令为 `vitepress build docs` / `preview docs`，所以配置只在 `docs/.vitepress/`。旧的根目录副本与旧版 `docs/images/*.svg` 已移除。
 
-## src/ 后端源码
+## 请求如何穿过各层
 
-```
-src/
-├── index.js                  # Express 应用入口
-├── config/                   # 配置管理（统一封装）
-│   └── index.js              # 配置读写统一封装
-├── core/                     # 核心业务模块
-│   ├── auth/                 # 认证（会话、验证码）
-│   └── logger/               # 日志（按模块隔离）
-├── middleware/               # Express 中间件
-│   └── governance.js         # 运维治理中间件
-├── routes/                   # 路由层（每张页面或功能域一个文件）
-│   ├── auth.js              # 登录/登出/验证码
-│   ├── catchup.js           # 回看播放路由
-│   ├── config.js            # 配置读写
-│   ├── epg.js               # EPG 代理
-│   ├── export.js            # 导出（M3U/TXT/JSON/TVBox/Xtream）
-│   ├── logs.js              # 日志查询
-│   ├── persist.js           # 版本/备份（SQLite）
-│   ├── player.js            # 播放器路由
-│   ├── proxy.js             # HLS/UDPXY 代理
-│   ├── stream.js            # 组播/单播检测
-│   ├── system.js            # 系统运维（规则状态/快照/回滚）
-│   ├── contributions.js     # GitHub OAuth 和规则提交
-│   └── webdav.js           # WebDAV 备份/恢复
-├── services/                 # 服务层（纯业务逻辑，路由层调用）
-│   ├── stream.js            # 流检测核心（ffprobe 封装、超时、缓存）
-│   ├── epg.js               # EPG XML 解析与查询
-│   ├── export.js            # 多格式导出生成器
-│   ├── catchup.js           # 回放地址拼接与时间参数处理
-│   ├── replay-rules.js      # 回放规则引擎（基址提取/参数拼接/协议适配）
-│   ├── replay-rules-state.js # 规则命中状态追踪
-│   ├── replay-rules-remote.js # 远程规则服务
-│   ├── module-health.js     # 模块健康度
-│   └── ops-observability.js # 运维可观测性
-├── storage/                 # 存储层（SQLite 为主）
-│   ├── index.js             # SQLite 连接与初始化
-│   ├── config-reader.js     # SQLite 配置表读写
-│   ├── mode.js              # 读写模式（sqlite / json）封装
-│   └── streams-reader.js    # SQLite 频道数据读写
-└── utils/                   # 工具（门禁测试、运维脚本）
-    ├── service-quality-gate.js
-    ├── run-service-gate-with-server.js
-    ├── service-gate-trend.js
-    ├── final-acceptance-report.js
-    └── *.js                 # 各类合同测试 / 烟雾测试
+```text
+浏览器（public/）
+  │  fetch / JSON / SSE / 流式代理
+  ▼
+Express（src/index.js）
+  │  登录会话、路由边界、API 响应包装、请求 ID
+  ├─► src/routes/stream.js ──► src/services/stream.js ──► ffprobe / UDPXY 转发
+  ├─► src/routes/export.js ──► src/services/export.js ──► 当前范围与规则状态
+  ├─► src/routes/catchup.js ──► src/services/catchup.js ──► replay-rules / replay-rules-state
+  ├─► src/routes/epg.js ──► src/services/epg.js
+  ├─► src/routes/persist.js / webdav.js ──► SQLite 快照与远端
+  └─► logs / system / config / proxy / auth …
+                           │
+                           ▼
+             SQLite（data/channel_sentinel.db）＋ 规则库（rules/）
 ```
 
----
+服务进程内没有独立的消息队列：多数请求同步或异步处理，批量检测、导出与流代理共享进程资源；长期任务与性能问题应观察日志与 `/api/system/ops/*`。
 
-## public/ 前端静态资源
+## 后端模块
 
-```
-public/
-├── index.html                # 检测首页
-├── results.html             # 检测结果页
-├── player.html              # 播放器页
-├── logs.html                # 日志页
-├── login.html               # 登录页
-├── Sentinel.png             # 网站图标
-├── iptv.png                 # 旧版图标
-│
-├── css/                     # 样式文件
-│   ├── theme-tokens.css     # CSS 设计 token（亮/暗主题变量）
-│   ├── shadcn-ui.css        # shadcn/ui 组件样式覆盖
-│   ├── custom.css           # 遗留自定义样式（stat-card、表单等）
-│   ├── common-nav.css       # index/results/logs 公共导航样式
-│   ├── player.css           # 播放器全组件样式
-│   ├── login.css            # 登录页样式
-│   └── results.css          # 结果页表格+EPG弹窗样式
-│
-└── js/                      # 前端 JS 模块
-    ├── core/                 # 核心模块（各页面共享）
-    │   ├── api-client.js     # 后端 API 调用封装
-    │   ├── auth-gate.js     # 认证拦截
-    │   ├── dialog.js         # 弹窗管理
-    │   ├── nav-bridge.js     # 导航桥接
-    │   └── storage-keys.js   # localStorage Key 常量
-    │
-    ├── index/               # 首页 JS
-    │   ├── bootstrap.js      # 首页初始化引导
-    │   ├── detect-runner.js  # 检测任务执行器
-    │   ├── input-parser.js  # 输入解析（地址/范围/CIDR）
-    │   ├── range-detect.js   # 范围检测逻辑
-    │   ├── result-renderer.js# 检测结果渲染
-    │   └── version-manager.js# 版本快照管理
-    │
-    ├── results/             # 结果页 JS
-    │   ├── catchup-service.js# 回看服务
-    │   ├── persist-manager.js# 持久化管理
-    │   ├── replay-rules-center.js  # 回放规则中心
-    │   ├── replay-rules-community.js # 社区规则（GitHub OAuth/贡献）
-    │   └── webdav-manager.js # WebDAV 备份管理
-    │
-    ├── player/              # 播放器 JS
-    │   ├── core-controller.js# 播放核心控制器
-    │   ├── catchup-service.js# 回看服务
-    │   ├── epg-orchestrator.js # EPG 协调器
-    │   ├── epg-renderer.js   # EPG 渲染
-    │   ├── epg-fallback-renderer.js # EPG 降级渲染
-    │   ├── epg-service.js    # EPG 数据服务
-    │   ├── epg-wiring.js     # EPG 事件绑定
-    │   ├── play-url-resolver.js # 播放地址解析（内/外网）
-    │   ├── retry-controller.js  # 重试控制器
-    │   ├── source-wiring.js  # 播放源切换绑定
-    │   ├── start-kernel.js   # 播放内核启动（mpegts/hls/native TS）
-    │   ├── ui-overlay.js     # UI 显隐控制（EPG/频道列表）
-    │   └── ui-wiring.js      # UI 事件绑定（鼠标/触摸/主题）
-    │
-    ├── logs/                # 日志页 JS
-    │   └── module-health.js  # 模块健康度展示
-    │
-    ├── shared/              # 跨页面共享模块
-    │   ├── proxy-utils.js    # 代理工具
-    │   └── version-manager.js# 版本管理
-    │
-    ├── theme-manager.js     # 主题管理（亮/暗切换）
-    ├── top-nav-loader.js    # 公共顶部导航加载器
-    ├── iptv-qier-player.bundle.js   # Qier 播放器打包
-    └── iptv-qier-player.bundle.css  # Qier 播放器样式打包
-```
+### 路由（`src/routes/`）
 
----
+| 文件 | 主要职责 |
+| --- | --- |
+| `auth.js` | 验证码、登录登出、会话检查、改密码、GitHub OAuth 关联。 |
+| `stream.js` | 检测、频道增删改、批量检测、文本抓取、FCC。 |
+| `config.js` / `settings` 相关逻辑 | UDPXY、代理、FCC、台标、分组、EPG 与应用设置。 |
+| `export.js` | TXT、M3U、JSON、TVBox、Xtream 导出与 Token 边界。 |
+| `catchup.js` / `epg.js` | 回看地址推导与预览、节目单查询 / 刷新。 |
+| `proxy.js` | mpegts / HLS 代理转发，供播放器链路使用。 |
+| `persist.js` / `webdav.js` | SQLite 快照、历史备份与 WebDAV 远程备份。旧版 JSON 的替换式导入由 `system.js` 的 `/system/import-legacy` 提供。 |
+| `contributions.js` | GitHub 关联状态、将规则贡献发送到规则仓库并保留记录。 |
+| `replay-rules.js`（system 路由） | 规则库、状态、选择、快照、回滚、命中统计。 |
+| `logs.js` / `system.js` / `player.js` | 日志查询与 SSE、运行 / 存储信息、运维报告与开关、播放器日志。 |
+| `cdn.js` | CDN 探测 / 管理相关接口。 |
 
-## data/ 数据目录
+### 服务（`src/services/`）
 
-> **注意**：数据目录中的 JSON 文件已逐步迁移至 SQLite，JSON 格式仅作为应急备份保留。
+| 文件 | 主要职责 |
+| --- | --- |
+| `stream.js` | 探测编排、合并结果、持久化与状态维护。 |
+| `export.js` | 按范围 / 协议 / 回看模板生成各格式订阅与兼容 API。 |
+| `catchup.js` | 将频道线路与规则状态合成回看地址，输出 profile / play。 |
+| `replay-rules.js` | 解析规则描述、匹配基础地址规则、渲染时间占位符。 |
+| `replay-rules-state.js` | 当前选择、规则版本持久化、命中记录与批量跟踪、快照状态。 |
+| `replay-rules-remote.js` | GitHub 规则库版本检查、规则贡献的远端请求。 |
+| `epg.js` | 节目单抓取、查询与缓存。 |
+| `cdn-manager.js` | CDN 线路探测与状态管理。 |
+| `module-health.js` / `ops-observability.js` | 模块健康、域指标、运维诊断。 |
 
-```
-data/
-├── channel_sentinel.db       # SQLite 主数据库
-├── channel_sentinel-*.db    # SQLite 历史备份
-├── backups/                 # 手动备份目录
-├── epg/                     # EPG 缓存目录
-├── logs/                    # 日志文件目录
-├── rules_backups/           # 规则快照目录
-└── replay_rules_state.json  # ⚠️ 已废弃，仅作兼容保留
+### 中间件、存储与工具
+
+- `src/middleware/governance.js`：`apiSuccess` / `apiFail` 响应规范、请求 ID、治理与观测挂载。
+- `src/storage/`：统一存储入口、SQLite 模式选择、配置 / 频道读取适配。
+- `src/config/`：运行配置入口。
+- `src/utils/`：日志脱敏 `log-mask.js`、文件辅助，以及门禁、合同测试、冒烟测试和治理报告脚本。
+
+## 前端模块
+
+页面为原生 HTML / CSS / JavaScript，静态资源由 Express 直接提供；**修改前端无需单独的构建步骤**（Node 内置依赖 `node_modules` 已随镜像 / 安装就绪）。
+
+- 公共导航、主题切换与交互样式共享 `css/`、`js/bootstrap.js` 等入口。
+- 首页检测逻辑、范围生成、输入解析位于 `js/` 及 `js/results/` 等目录；结果渲染与交互拆分为 `result-renderer.js`、`unified-settings.js` 等模块。
+- 播放器在需要时才动态加载 HLS / mpegts 等库，具备直链、频道列表、EPG、回看与移动端抽屉布局。
+- 修改页面时同时回归登录态、浅色 / 深色主题、移动端布局与真实浏览器控制台错误；文档站的主题与前端工作台样式互不共用。
+
+## 规则与数据
+
+- `rules/1.0.0/replay_base_rules.json`：基础地址规则。
+- `rules/1.0.0/time_placeholder_rules.json`：时间格式、变量、别名与模板。
+- `rules/rules.json`：当前可用规则版本、发布时间与下载地址。
+- `data/`：SQLite 数据库、WAL 文件、快照备份、日志、密钥与配置；真实用户数据**不入库**。数据恢复与迁移见[运维与排错](/guide/operations)。
+
+## 部署与 CI
+
+| 文件 | 作用 |
+| --- | --- |
+| `Dockerfile` | Node 22 Alpine，安装 ffmpeg / tini 等运行依赖，复制应用与规则，以非 root 用户 `node` 运行，暴露 3000。 |
+| `docker-compose.yml` | 默认 Compose：GHCR 镜像、Linux host 网络、数据与 `.git` 挂载，用于界面版本检查。 |
+| `docker-compose-dev.yml` / `docker-compose.dockerhub.yml` | 开发与 Docker Hub 镜像的 compose 变体。 |
+| `.github/workflows/docker-image.yml` | 构建 / 发布容器镜像。 |
+| `.github/workflows/release-on-tag.yml` | 标签发布的构建与发布资产流程。 |
+| `.github/workflows/docs.yml` | 构建 VitePress 并通过 GitHub Pages 发布 `docs/.vitepress/dist`。 |
+| `.github/workflows/rules-doc.yml` / `issue_notify.yml` / `service-quality-gate.yml` | 规则文档 / 贡献通知 / 服务门禁等维护流程。 |
+
+## 本地开发与常用命令
+
+```bash
+npm ci                    # 按 package-lock 安装依赖
+npm start                 # 启动服务（默认 3000）
+npm run build:qier        # 生成前端样式构建产物（如修改相关源码）
+npm run gate:services     # 服务门禁
+npm run test:ops-observability
+npm run docs:dev          # VitePress 本地开发
+npm run docs:build        # 构建文档到 docs/.vitepress/dist
+npm run docs:preview      # 预览已构建文档
 ```
 
-### SQLite 数据库表结构
+后端开发可用 `npm run dev`（nodemon，入口仍为 `src/index.js`）；生产环境用 `npm start`。GitHub Pages 项目站点部署在 `/channel-sentinel/`，可用 `DOCS_BASE=/` 覆盖构建基路径。CI 文档构建使用 Node 20，建议本地使用 Node 18+；Docker 运行环境提供 Node 22 与 ffmpeg。
 
-| 表名 | 说明 |
-|------|------|
-| `channels` | 频道数据 |
-| `config` | 配置数据 |
-| `contributions` | 规则贡献记录 |
-| `rule_versions` | 规则版本记录 |
-| `snapshots` | 快照记录 |
+## 参与改动时
 
----
-
-## rules/ 回放规则目录
-
-```
-rules/
-├── rules.json                # 规则版本索引
-├── 1.0.0/
-│   ├── replay_base_rules.json    # 回放基础地址规则
-│   └── time_placeholder_rules.json # 时间占位符规则
-└── 1.0.1/
-    └── ...
-```
-
-详见：[回放规则系统设计文档](https://github.com/CGG888/channel-sentinel/blob/main/md/回放规则系统设计文档.md)
-
----
-
-## docs/ 文档目录
-
-```
-docs/
-├── WIKI.md               # 完整使用指南
-├── USER_GUIDE.md        # 用户指南
-└── CHANGELOG.md         # 版本历史
-```
-
----
-
-## md/ 设计文档目录
-
-```
-md/
-└── 回放规则系统设计文档.md  # 回放规则社区功能设计
-```
-
----
-
-## 配置文件
-
-| 文件 | 说明 |
-|------|------|
-| `package.json` | Node.js 项目配置 |
-| `Dockerfile` | Docker 镜像构建 |
-| `docker-compose.yml` | Docker Compose 配置 |
-| `.env` | 环境变量配置 |
-
----
-
-## 相关链接
-
-- [使用指南](./WIKI.md)
-- [用户指南](./USER_GUIDE.md)
-- [版本历史](./CHANGELOG.md)
+1. 先读[规则格式](/replay-rules/format)与相关 API 当前字段，不把旧手册中的 `config.json`、`/api/check` 等示例当作真实契约。
+2. 后端修改关注 `apiSuccess` / `apiFail`、登录边界、错误脱敏与请求 ID；涉及导出 / 回放同时回归脚本测试与真实输出。
+3. 文档或主题修改运行 `npm run docs:build`；新增链接使用真实路径，截图脱敏且不提交个人数据库 / Cookie。
+4. 提交前检查 `git status`，只纳入代码、规则、文档与必要资源；许可证与隐私责任见根目录 `LICENSE` 和 [WIKI](/WIKI#法务与安全)。
